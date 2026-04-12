@@ -555,20 +555,26 @@ class HTTPResponse(io.IOBase):
 
         self._connection = None
 
-    def drain_conn(self) -> None:
+    def drain_conn(self, cache_content: bool = False) -> None:
         """
-        Read and discard any remaining HTTP response data in the response connection.
-
-        Unread data in the HTTPResponse connection blocks the connection from being released back to the pool.
+        Read any remaining HTTP response data in the response connection so it
+        can be released back to the pool. When ``cache_content=True`` the drained
+        bytes are retained on ``self._body`` — callers in the retry/redirect
+        paths pass this flag so that ``Retry`` hooks can inspect the response
+        body without being forced to re-read a closed stream.
         """
         try:
-            self.read(
-                # Do not spend resources decoding the content unless
-                # decoding has already been initiated.
+            drained = self.read(
                 decode_content=self._has_decoded_content,
+                cache_content=cache_content,
             )
         except (HTTPError, OSError, BaseSSLError):
-            pass
+            return
+        if cache_content and self._body is None:
+            # ``read()`` short-circuits on empty payloads without populating
+            # ``_body``; set it explicitly so retry hooks can distinguish
+            # "drained (empty)" from "body never fetched".
+            self._body = drained
 
     @property
     def data(self) -> bytes:

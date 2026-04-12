@@ -987,7 +987,7 @@ class HTTPConnectionPool(ConnectionPool, RequestMethods):
                     raise
                 return response
 
-            response.drain_conn()
+            response.drain_conn(cache_content=True)
             retries.sleep_for_retry(response)
             log.debug("Redirecting %s -> %s", url, redirect_location)
             new_promise = self.urlopen(
@@ -1051,7 +1051,7 @@ class HTTPConnectionPool(ConnectionPool, RequestMethods):
                     raise
                 return response
 
-            response.drain_conn()
+            response.drain_conn(cache_content=True)
             retries.sleep(response)
             log.debug("Retry: %s", url)
             new_promise = self.urlopen(
@@ -1920,7 +1920,7 @@ class HTTPConnectionPool(ConnectionPool, RequestMethods):
                     raise
                 return response
 
-            response.drain_conn()
+            response.drain_conn(cache_content=True)
             retries.sleep_for_retry(response)
             log.debug("Redirecting %s -> %s", url, redirect_location)
             return self.urlopen(  # type: ignore[call-overload,no-any-return,misc]
@@ -1953,7 +1953,7 @@ class HTTPConnectionPool(ConnectionPool, RequestMethods):
                     raise
                 return response
 
-            response.drain_conn()
+            response.drain_conn(cache_content=True)
             retries.sleep(response)
             log.debug("Retry: %s", url)
             return self.urlopen(

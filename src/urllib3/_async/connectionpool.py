@@ -1002,7 +1002,7 @@ class AsyncHTTPConnectionPool(AsyncConnectionPool, AsyncRequestMethods):
                     raise
                 return response
 
-            await response.drain_conn()
+            await response.drain_conn(cache_content=True)
             await retries.async_sleep_for_retry(response)
             log.debug("Redirecting %s -> %s", url, redirect_location)
             new_promise = await self.urlopen(
@@ -1067,7 +1067,7 @@ class AsyncHTTPConnectionPool(AsyncConnectionPool, AsyncRequestMethods):
                     raise
                 return response
 
-            await response.drain_conn()
+            await response.drain_conn(cache_content=True)
             await retries.async_sleep(response)
             log.debug("Retry: %s", url)
             new_promise = await self.urlopen(
@@ -1969,7 +1969,7 @@ class AsyncHTTPConnectionPool(AsyncConnectionPool, AsyncRequestMethods):
                     raise
                 return response
 
-            await response.drain_conn()
+            await response.drain_conn(cache_content=True)
             await retries.async_sleep_for_retry(response)
 
             log.debug("Redirecting %s -> %s", url, redirect_location)
@@ -2004,7 +2004,7 @@ class AsyncHTTPConnectionPool(AsyncConnectionPool, AsyncRequestMethods):
                     raise
                 return response
 
-            await response.drain_conn()
+            await response.drain_conn(cache_content=True)
             await retries.async_sleep(response)
             log.debug("Retry: %s", url)
             return await self.urlopen(
